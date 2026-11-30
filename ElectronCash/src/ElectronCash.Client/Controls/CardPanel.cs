@@ -61,19 +61,8 @@ public class CardPanel : Panel
         }
 
         // Фон карточки
-        using (var path = Theme.RoundedRect(rect, _cornerRadius))
-        {
-            using (var brush = new SolidBrush(BackColor))
-            {
-                g.FillPath(brush, path);
-            }
-
-            // Рамка
-            using (var pen = new Pen(_borderColor, 1))
-            {
-                g.DrawPath(pen, path);
-            }
-        }
+        Theme.FillRoundedRect(g, rect, _cornerRadius, BackColor);
+        Theme.DrawRoundedBorder(g, rect, _cornerRadius, _borderColor, 1f);
     }
 
     /// <summary>

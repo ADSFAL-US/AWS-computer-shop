@@ -98,7 +98,7 @@ internal sealed class ProductEditDialog : ModernForm
         var btnPickFile = new FlatButton
         {
             Text = "Выбрать файл",
-            Icon = "\uE8E5",
+            Icon = "folder",
             Variant = ButtonVariant.Secondary,
             Dock = DockStyle.Fill,
             Margin = new Padding(0, 0, 0, 6)
@@ -108,7 +108,7 @@ internal sealed class ProductEditDialog : ModernForm
         var btnPickUrl = new FlatButton
         {
             Text = "Загрузить по ссылке",
-            Icon = "\uE71B",
+            Icon = "link",
             Variant = ButtonVariant.Secondary,
             Dock = DockStyle.Fill,
             Margin = new Padding(0, 0, 0, 6)
@@ -118,7 +118,7 @@ internal sealed class ProductEditDialog : ModernForm
         var btnRemoveImage = new FlatButton
         {
             Text = "Удалить изображение",
-            Icon = "\uE74D",
+            Icon = "trash-2",
             Variant = ButtonVariant.Ghost,
             Dock = DockStyle.Fill,
             Margin = new Padding(0, 0, 0, 6)
@@ -182,13 +182,13 @@ internal sealed class ProductEditDialog : ModernForm
             ResizeFields();
         }
 
-        _nameField = new InputField("Название", "\uE7C3") { Dock = DockStyle.Fill, Margin = new Padding(0, 0, 0, 4) };
-        _skuField = new InputField("Артикул (можно оставить пустым)", "\uE8EC") { Dock = DockStyle.Fill, Margin = new Padding(0, 0, 0, 4) };
-        _barcodeField = new InputField("Штрихкод (можно оставить пустым)", "\uE8EC") { Dock = DockStyle.Fill, Margin = new Padding(0, 0, 0, 4) };
-        _descriptionField = new InputField("Описание", "\uE70B") { Dock = DockStyle.Fill, Margin = new Padding(0, 0, 0, 4) };
-        _tagsField = new InputField("Теги через запятую", "\uE8EC") { Dock = DockStyle.Fill, Margin = new Padding(0, 0, 0, 4) };
-        _priceField = new InputField("Цена, ₽", "\uE8C7") { Dock = DockStyle.Fill, Margin = new Padding(0, 0, 0, 4) };
-        _stockField = new InputField("Остаток на складе", "\uE7B8") { Dock = DockStyle.Fill, Margin = new Padding(0, 0, 0, 4) };
+        _nameField = new InputField("Название", "tag") { Dock = DockStyle.Fill, Margin = new Padding(0, 0, 0, 4) };
+        _skuField = new InputField("Артикул (можно оставить пустым)", "barcode") { Dock = DockStyle.Fill, Margin = new Padding(0, 0, 0, 4) };
+        _barcodeField = new InputField("Штрихкод (можно оставить пустым)", "barcode") { Dock = DockStyle.Fill, Margin = new Padding(0, 0, 0, 4) };
+        _descriptionField = new InputField("Описание", "file-text") { Dock = DockStyle.Fill, Margin = new Padding(0, 0, 0, 4) };
+        _tagsField = new InputField("Теги через запятую", "barcode") { Dock = DockStyle.Fill, Margin = new Padding(0, 0, 0, 4) };
+        _priceField = new InputField("Цена, ₽", "circle-dollar-sign") { Dock = DockStyle.Fill, Margin = new Padding(0, 0, 0, 4) };
+        _stockField = new InputField("Остаток на складе", "package") { Dock = DockStyle.Fill, Margin = new Padding(0, 0, 0, 4) };
 
         _categoryCombo = new DarkComboBox { Dock = DockStyle.Fill, Margin = new Padding(0, 4, 0, 4) };
         _crossSellCategoryCombo = new DarkComboBox { Dock = DockStyle.Fill, Margin = new Padding(0, 4, 0, 4) };
@@ -278,7 +278,7 @@ internal sealed class ProductEditDialog : ModernForm
         var btnSave = new FlatButton
         {
             Text = "Сохранить",
-            Icon = "\uE74E",
+            Icon = "save",
             Variant = ButtonVariant.Primary,
             AutoSize = true,
             Margin = Padding.Empty
@@ -584,18 +584,13 @@ internal sealed class ImagePreview : Control
         rect.Width -= 1;
         rect.Height -= 1;
 
-        using var path = Theme.RoundedRect(rect, 10);
-        using (var brush = new SolidBrush(Theme.Surface))
-            g.FillPath(brush, path);
-        using (var pen = new Pen(Theme.Border))
-            g.DrawPath(pen, path);
+        Theme.FillRoundedRect(g, rect, 10, Theme.Surface);
+        Theme.DrawRoundedBorder(g, rect, 10, Theme.Border, 1f);
 
         if (_image == null)
         {
-            using var iconFont = new Font(Theme.IconFontFamily, 34);
-            using var iconBrush = new SolidBrush(Theme.TextMuted);
-            var sf = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center };
-            g.DrawString("\uEB9F", iconFont, iconBrush, rect, sf);
+            var iconRect = new Rectangle(rect.X + (rect.Width - 56) / 2, rect.Y + (rect.Height - 56) / 2 - 8, 56, 56);
+            IconPainter.Draw(g, "image", iconRect, Theme.TextMuted, 1.8f);
 
             using var textBrush = new SolidBrush(Theme.TextMuted);
             g.DrawString("Нет изображения", Theme.SmallFont, textBrush,
@@ -604,16 +599,8 @@ internal sealed class ImagePreview : Control
             return;
         }
 
-        var previous = g.Clip;
-        g.SetClip(path);
-        float scale = Math.Min(
-            (rect.Width - 16) / (float)_image.Width,
-            (rect.Height - 16) / (float)_image.Height);
-        int w = (int)(_image.Width * scale);
-        int h = (int)(_image.Height * scale);
-        g.DrawImage(_image, new Rectangle(
-            rect.X + (rect.Width - w) / 2, rect.Y + (rect.Height - h) / 2, w, h));
-        g.Clip = previous;
+        // Картинка со сглаженными скруглёнными углами (fit внутрь области)
+        Theme.DrawImageRounded(g, _image, new Rectangle(rect.X + 8, rect.Y + 8, rect.Width - 16, rect.Height - 16), 8, Theme.Surface, cover: false);
     }
 }
 
@@ -657,7 +644,7 @@ internal sealed class TextInputDialog : ModernForm
             Margin = Padding.Empty
         }, 0, 0);
 
-        _field = new InputField(string.Empty, "\uE71B") { Dock = DockStyle.Fill, Margin = new Padding(0, 0, 0, 4) };
+        _field = new InputField(string.Empty, "link") { Dock = DockStyle.Fill, Margin = new Padding(0, 0, 0, 4) };
         _field.Text = initial;
         layout.Controls.Add(_field, 0, 1);
 

@@ -55,7 +55,7 @@ public class FlatButton : Control
     [System.Diagnostics.CodeAnalysis.AllowNull]
     public override string Text { get => base.Text; set { base.Text = value ?? string.Empty; if (_autoSize) UpdateSizeFromContent(); Invalidate(); } }
 
-    /// <summary>Иконка (Segoe MDL2 Assets Unicode).</summary>
+    /// <summary>Иконка (имя Lucide, например "save").</summary>
     public string Icon
     {
         get => _icon;
@@ -191,25 +191,12 @@ public class FlatButton : Control
         }
 
         // Фон кнопки
-        using (var path = Theme.RoundedRect(rect, radius))
-        {
-            if (bgColor != Color.Transparent)
-            {
-                using (var brush = new SolidBrush(bgColor))
-                {
-                    g.FillPath(brush, path);
-                }
-            }
+        if (bgColor != Color.Transparent)
+            Theme.FillRoundedRect(g, rect, radius, bgColor);
 
-            // Рамка для Secondary
-            if (borderColor != Color.Transparent)
-            {
-                using (var pen = new Pen(borderColor, 1))
-                {
-                    g.DrawPath(pen, path);
-                }
-            }
-        }
+        // Рамка для Secondary
+        if (borderColor != Color.Transparent)
+            Theme.DrawRoundedBorder(g, rect, radius, borderColor, 1f);
 
         // Контент
         if (_loading)
@@ -257,13 +244,8 @@ public class FlatButton : Control
         // Иконка - slightly larger rect to prevent clipping
         if (!string.IsNullOrEmpty(_icon))
         {
-            using (var iconFont = new Font(Theme.IconFontFamily, 14))
-            using (var brush = new SolidBrush(textColor))
-            {
-                var iconRect = new Rectangle(startX, centerY - 12, 24, 24);
-                var sf = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center };
-                g.DrawString(_icon, iconFont, brush, iconRect, sf);
-            }
+            var iconRect = new Rectangle(startX, centerY - 12, 24, 24);
+            IconPainter.Draw(g, _icon, iconRect, textColor, 1.7f);
             startX += iconWidth + gap;
         }
 

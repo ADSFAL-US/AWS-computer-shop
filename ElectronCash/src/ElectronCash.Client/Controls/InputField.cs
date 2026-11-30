@@ -16,6 +16,7 @@ public class InputField : Control
     private readonly TextBox _textBox;
     private readonly string _placeholder;
     private readonly string _icon;
+    private readonly bool _isPassword;
     private bool _showPassword;
     private bool _focused;
     private bool _hasError;
@@ -25,6 +26,7 @@ public class InputField : Control
     {
         _placeholder = placeholder;
         _icon = icon;
+        _isPassword = isPassword;
         _showPassword = !isPassword;
 
         SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.UserPaint | 
@@ -128,41 +130,21 @@ public class InputField : Control
         // Update TextBox background to match
         _textBox.BackColor = bgColor;
 
-        using (var path = Theme.RoundedRect(rect, 8))
-        {
-            using (var brush = new SolidBrush(bgColor))
-            {
-                g.FillPath(brush, path);
-            }
-            using (var pen = new Pen(borderColor, _focused || _hasError ? 2 : 1))
-            {
-                g.DrawPath(pen, path);
-            }
-        }
+        Theme.FillRoundedRect(g, rect, 8, bgColor);
+        Theme.DrawRoundedBorder(g, rect, 8, borderColor, _focused || _hasError ? 2f : 1f);
 
         // Иконка слева
-        using (var iconFont = new Font(Theme.IconFontFamily, 16))
-        using (var brush = new SolidBrush(_focused ? Theme.Accent : Theme.TextMuted))
-        {
-            var iconRect = new Rectangle(12, 8, 32, 32);
-            var sf = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center };
-            g.DrawString(_icon, iconFont, brush, iconRect, sf);
-        }
+        var iconRect = new Rectangle(12, 8, 32, 32);
+        IconPainter.Draw(g, _icon, iconRect, _focused ? Theme.Accent : Theme.TextMuted, 1.7f);
 
         // Placeholder теперь рисует сам TextBox (cue banner)
 
-        // Кнопка показать/скрыть пароль (если это пароль)
-        if (_textBox.UseSystemPasswordChar != _showPassword) // is password field
+        // Кнопка показать/скрыть пароль (только в поле пароля)
+        if (_isPassword)
         {
-            string eyeIcon = _showPassword ? "\uE890" : "\uE891"; // eye / eye closed
+            string eyeIcon = _showPassword ? "eye" : "eye-off"; // eye / eye closed
             var eyeRect = new Rectangle(Width - 44, 8, 32, 32);
-            
-            using (var iconFont = new Font(Theme.IconFontFamily, 14))
-            using (var brush = new SolidBrush(_focused ? Theme.Accent : Theme.TextMuted))
-            {
-                var sf = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center };
-                g.DrawString(eyeIcon, iconFont, brush, eyeRect, sf);
-            }
+            IconPainter.Draw(g, eyeIcon, eyeRect, _focused ? Theme.Accent : Theme.TextMuted, 1.7f);
         }
     }
 
@@ -172,7 +154,7 @@ public class InputField : Control
         
         // Клик по иконке глаза
         var eyeRect = new Rectangle(Width - 44, 8, 32, 32);
-        if (_textBox.UseSystemPasswordChar != _showPassword && eyeRect.Contains(e.Location))
+        if (_isPassword && eyeRect.Contains(e.Location))
         {
             _showPassword = !_showPassword;
             _textBox.UseSystemPasswordChar = !_showPassword;

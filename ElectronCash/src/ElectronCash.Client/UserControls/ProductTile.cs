@@ -114,17 +114,8 @@ public class ProductTile : Control
 
         Color bgColor = _pressed ? Theme.SurfaceHover : _hover ? Theme.SurfaceElevated : Theme.Surface;
 
-        using (var path = Theme.RoundedRect(rect, 12))
-        {
-            using (var brush = new SolidBrush(bgColor))
-            {
-                g.FillPath(brush, path);
-            }
-            using (var pen = new Pen(Theme.Border, 1))
-            {
-                g.DrawPath(pen, path);
-            }
-        }
+        Theme.FillRoundedRect(g, rect, 12, bgColor);
+        Theme.DrawRoundedBorder(g, rect, 12, Theme.Border, 1f);
 
         if (_product == null) return;
 
@@ -168,15 +159,10 @@ public class ProductTile : Control
 
         // Кнопка добавления
         bool available = _product.InStock;
-        var btnPath = Theme.RoundedRect(buttonRect, 6);
-        using (btnPath)
-        {
-            Color btnBg = !available
-                ? Theme.SurfaceElevated
-                : _pressed ? Theme.AccentPressed : _hover ? Theme.AccentHover : Theme.Accent;
-            using var brush = new SolidBrush(btnBg);
-            g.FillPath(brush, btnPath);
-        }
+        Color btnBg = !available
+            ? Theme.SurfaceElevated
+            : _pressed ? Theme.AccentPressed : _hover ? Theme.AccentHover : Theme.Accent;
+        Theme.FillRoundedRect(g, buttonRect, 6, btnBg);
 
         using (var brush = new SolidBrush(available ? Theme.Background : Theme.TextMuted))
         {
@@ -187,37 +173,26 @@ public class ProductTile : Control
 
     private void DrawImageArea(Graphics g, Rectangle imageRect)
     {
-        using var imagePath = Theme.RoundedRect(imageRect, 8);
-        var previousClip = g.Clip;
-        g.SetClip(imagePath);
-
-        using (var bgBrush = new SolidBrush(Theme.Background))
-        {
-            g.FillPath(bgBrush, imagePath);
-        }
-
         if (_image != null)
         {
-            // Вписываем картинку с сохранением пропорций и обрезаем по плитке
-            float scale = Math.Max(
-                imageRect.Width / (float)_image.Width,
-                imageRect.Height / (float)_image.Height);
-            int drawWidth = (int)(_image.Width * scale);
-            int drawHeight = (int)(_image.Height * scale);
-            int x = imageRect.X + (imageRect.Width - drawWidth) / 2;
-            int y = imageRect.Y + (imageRect.Height - drawHeight) / 2;
-            g.DrawImage(_image, new Rectangle(x, y, drawWidth, drawHeight));
+            // Сглаженные скруглённые углы + обрезка «под заливку» по центру.
+            Theme.DrawImageRounded(g, _image, imageRect, 8, Theme.Background, cover: true);
         }
         else
         {
-            float iconSize = Math.Clamp(imageRect.Height * 0.34f, 24f, 56f);
-            using var iconFont = new Font(Theme.IconFontFamily, iconSize);
-            using var iconBrush = new SolidBrush(Theme.TextMuted);
-            var sf = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center };
-            g.DrawString(_product?.Icon ?? string.Empty, iconFont, iconBrush, imageRect, sf);
-        }
+            // Фон скруглённой области
+            Theme.FillRoundedRect(g, imageRect, 8, Theme.Background);
 
-        g.Clip = previousClip;
+            float iconSize = Math.Clamp(imageRect.Height * 0.34f, 24f, 56f);
+            var iconRect = new Rectangle(
+                imageRect.X + (int)((imageRect.Width - iconSize) / 2),
+                imageRect.Y + (int)((imageRect.Height - iconSize) / 2),
+                (int)iconSize, (int)iconSize);
+            // Товар без фото: показываем иконку категории, а если она не задана —
+            // нейтральную иконку «package» из набора Lucide.
+            string icon = string.IsNullOrEmpty(_product?.Icon) ? "package" : _product!.Icon;
+            IconPainter.Draw(g, icon, iconRect, Theme.TextMuted, 1.8f);
+        }
     }
 
     private void DrawStockBadge(Graphics g, Rectangle priceRect)

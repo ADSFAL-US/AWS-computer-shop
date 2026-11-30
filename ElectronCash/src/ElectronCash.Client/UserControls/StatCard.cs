@@ -38,7 +38,7 @@ public class StatCard : Control
         set { _value = value; Invalidate(); }
     }
 
-    /// <summary>Иконка (Segoe MDL2 Assets Unicode).</summary>
+    /// <summary>Иконка (имя Lucide, например "package").</summary>
     public string Icon
     {
         get => _icon;
@@ -63,45 +63,18 @@ public class StatCard : Control
         rect.Height -= 1;
 
         // Фон
-        using (var path = Theme.RoundedRect(rect, 12))
-        {
-            using (var brush = new SolidBrush(Theme.Surface))
-            {
-                g.FillPath(brush, path);
-            }
-
-            // Тонкая рамка
-            using (var pen = new Pen(Theme.Border, 1))
-            {
-                g.DrawPath(pen, path);
-            }
-        }
+        Theme.FillRoundedRect(g, rect, 12, Theme.Surface);
+        Theme.DrawRoundedBorder(g, rect, 12, Theme.Border, 1f);
 
         // Акцентная полоска сверху
         var barRect = new Rectangle(rect.X + 1, rect.Y + 1, rect.Width - 2, 4);
-        using (var barPath = new GraphicsPath())
-        {
-            barPath.AddArc(barRect.X, barRect.Y, 8, 8, 180, 90);
-            barPath.AddArc(barRect.X + barRect.Width - 8, barRect.Y, 8, 8, 270, 90);
-            barPath.AddLine(barRect.X + barRect.Width, barRect.Y + 4, barRect.X, barRect.Y + 4);
-            barPath.CloseFigure();
-            
-            using (var brush = new SolidBrush(_accentColor))
-            {
-                g.FillPath(brush, barPath);
-            }
-        }
+        Theme.FillRoundedRect(g, barRect, 2, _accentColor);
 
         // Иконка
         if (!string.IsNullOrEmpty(_icon))
         {
-            using (var iconFont = new Font(Theme.IconFontFamily, 24))
-            using (var brush = new SolidBrush(_accentColor))
-            {
-                var iconRect = new Rectangle(rect.X + 16, rect.Y + 16, 40, 40);
-                var sf = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center };
-                g.DrawString(_icon, iconFont, brush, iconRect, sf);
-            }
+            var iconRect = new Rectangle(rect.X + 16, rect.Y + 16, 40, 40);
+            IconPainter.Draw(g, _icon, iconRect, _accentColor, 1.9f);
         }
 
         // Значение (крупно)

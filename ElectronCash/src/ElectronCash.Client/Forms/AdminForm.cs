@@ -643,9 +643,9 @@ internal class UserEditDialog : ModernForm
             layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 52f));
         }
 
-        _loginField = new InputField("Логин", "\uE716") { Dock = DockStyle.Fill, Margin = new Padding(0, 0, 0, 4) };
-        _passwordField = new InputField("Пароль", "\uE72E", true) { Dock = DockStyle.Fill, Margin = new Padding(0, 0, 0, 4) };
-        _fullNameField = new InputField("ФИО", "\uE716") { Dock = DockStyle.Fill, Margin = new Padding(0, 0, 0, 4) };
+        _loginField = new InputField("Логин", "user") { Dock = DockStyle.Fill, Margin = new Padding(0, 0, 0, 4) };
+        _passwordField = new InputField("Пароль", "lock", true) { Dock = DockStyle.Fill, Margin = new Padding(0, 0, 0, 4) };
+        _fullNameField = new InputField("ФИО", "user") { Dock = DockStyle.Fill, Margin = new Padding(0, 0, 0, 4) };
 
         _loginField.Text = login;
         _passwordField.Text = password;
@@ -736,12 +736,12 @@ internal class IpEditDialog : ModernForm
         layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 22f));
         layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 52f));
 
-        _ipField = new InputField("IP-адрес (например, 192.168.1.100)", "\uE765")
+        _ipField = new InputField("IP-адрес (например, 192.168.1.100)", "pin")
         {
             Dock = DockStyle.Fill,
             Margin = new Padding(0, 0, 0, 4)
         };
-        _commentField = new InputField("Комментарий", "\uE70F")
+        _commentField = new InputField("Комментарий", "pencil")
         {
             Dock = DockStyle.Fill,
             Margin = new Padding(0, 0, 0, 4)

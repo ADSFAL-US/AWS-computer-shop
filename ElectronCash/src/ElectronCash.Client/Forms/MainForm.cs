@@ -133,7 +133,7 @@ public class MainForm : ModernForm
         _btnLogout = new FlatButton
         {
             Text = "Выход",
-            Icon = "\uE74B",
+            Icon = "log-out",
             Variant = ButtonVariant.Secondary,
             AutoSize = true,
             Margin = new Padding(8, 0, 0, 0)
@@ -145,7 +145,7 @@ public class MainForm : ModernForm
             _btnAdmin = new FlatButton
             {
                 Text = "Админка",
-                Icon = "\uE72C",
+                Icon = "shield-check",
                 Variant = ButtonVariant.Primary,
                 AutoSize = true,
                 Margin = new Padding(8, 0, 0, 0)
@@ -164,7 +164,7 @@ public class MainForm : ModernForm
         _btnCart = new FlatButton
         {
             Text = "Корзина (0)",
-            Icon = "\uE7BF",
+            Icon = "shopping-cart",
             Variant = ButtonVariant.Ghost,
             AutoSize = true,
             Margin = new Padding(8, 0, 0, 0)
@@ -310,7 +310,7 @@ public class MainForm : ModernForm
         var btnCloseCart = new FlatButton
         {
             Text = "",
-            Icon = "\uE711",
+            Icon = "x",
             Variant = ButtonVariant.Ghost,
             Size = new Size(36, 36)
         };
@@ -375,7 +375,7 @@ public class MainForm : ModernForm
         _btnCheckout = new FlatButton
         {
             Text = "Оформить заказ",
-            Icon = "\uE73E",
+            Icon = "check",
             Variant = ButtonVariant.Primary,
             Dock = DockStyle.Fill,
             Height = 48,

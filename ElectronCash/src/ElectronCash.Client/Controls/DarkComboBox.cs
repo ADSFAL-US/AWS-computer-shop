@@ -77,13 +77,8 @@ public class DarkComboBox : Control
         Color bg = _open || _hover ? Theme.SurfaceElevated : Theme.Surface;
         Color border = _open ? Theme.Accent : Theme.Border;
 
-        using (var path = Theme.RoundedRect(rect, 8))
-        {
-            using (var brush = new SolidBrush(bg))
-                g.FillPath(brush, path);
-            using (var pen = new Pen(border, _open ? 2 : 1))
-                g.DrawPath(pen, path);
-        }
+        Theme.FillRoundedRect(g, rect, 8, bg);
+        Theme.DrawRoundedBorder(g, rect, 8, border, _open ? 2f : 1f);
 
         var textRect = new Rectangle(12, 0, rect.Width - 48, rect.Height);
         using (var brush = new SolidBrush(Theme.TextPrimary))
@@ -98,13 +93,8 @@ public class DarkComboBox : Control
             g.DrawString(SelectedItem?.ToString() ?? string.Empty, Font, brush, textRect, sf);
         }
 
-        using (var iconFont = new Font(Theme.IconFontFamily, 10))
-        using (var brush = new SolidBrush(_open ? Theme.Accent : Theme.TextSecondary))
-        {
-            var iconRect = new Rectangle(rect.Width - 32, 0, 24, rect.Height);
-            var sf = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center };
-            g.DrawString("\uE70D", iconFont, brush, iconRect, sf);
-        }
+        var iconRect = new Rectangle(rect.Width - 32, 0, 24, rect.Height);
+        IconPainter.Draw(g, "chevron-down", iconRect, _open ? Theme.Accent : Theme.TextSecondary, 1.6f);
     }
 
     protected override void OnMouseEnter(EventArgs e)

@@ -6,6 +6,7 @@
 set -e
 
 PROJECT_PATH="ElectronCash/src/ElectronCash.Client/ElectronCash.Client.csproj"
+SOLUTION_PATH="ElectronCash/ElectronCash.sln"
 BUILD_DIR="./build"
 CONFIGURATION="Release"
 RUNTIME="win-x64"  # For Windows target
@@ -27,7 +28,7 @@ rm -rf "ElectronCash/src/ElectronCash.Client/obj"
 
 # Build solution
 echo "Building solution..."
-dotnet build ElectronCash.sln -c "$CONFIGURATION"
+dotnet build "$SOLUTION_PATH" -c "$CONFIGURATION"
 
 if [ $? -ne 0 ]; then
     echo "Build failed!"

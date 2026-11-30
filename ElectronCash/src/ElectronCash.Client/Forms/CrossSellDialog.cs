@@ -170,19 +170,15 @@ internal sealed class CrossSellDialog : ModernForm
         };
         panel.Paint += (s, e) =>
         {
-            using var path = Theme.RoundedRect(panel.ClientRectangle, 8);
-            using var pen = new Pen(Theme.Border);
-            e.Graphics.DrawPath(pen, path);
+            Theme.DrawRoundedBorder(e.Graphics, panel.ClientRectangle, 8, Theme.Border, 1f);
         };
 
-        var iconLabel = new Label
+        var iconLabel = new IconView
         {
-            Text = offer.Icon,
-            Font = new Font(Theme.IconFontFamily, 22),
-            ForeColor = Theme.Accent,
+            Icon = string.IsNullOrEmpty(offer.Icon) ? "package" : offer.Icon,
+            IconColor = Theme.Accent,
             Location = new Point(12, 8),
             Size = new Size(44, 48),
-            TextAlign = ContentAlignment.MiddleCenter,
             BackColor = Color.Transparent
         };
 

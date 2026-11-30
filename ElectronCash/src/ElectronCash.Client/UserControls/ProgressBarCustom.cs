@@ -83,13 +83,7 @@ public class ProgressBarCustom : Control
         rect.Height -= 1;
 
         // Фон трека
-        using (var path = Theme.RoundedRect(rect, 4))
-        {
-            using (var brush = new SolidBrush(Theme.Surface))
-            {
-                g.FillPath(brush, path);
-            }
-        }
+        Theme.FillRoundedRect(g, rect, 4, Theme.Surface);
 
         if (_indeterminate)
         {
@@ -98,37 +92,14 @@ public class ProgressBarCustom : Control
             int barX = rect.X + (int)((rect.Width - barWidth) * _animationOffset);
             
             var barRect = new Rectangle(barX, rect.Y, barWidth, rect.Height);
-            using (var path = Theme.RoundedRect(barRect, 4))
-            {
-                using (var brush = new SolidBrush(Theme.Accent))
-                {
-                    g.FillPath(brush, path);
-                }
-            }
+            Theme.FillRoundedRect(g, barRect, 4, Theme.Accent);
         }
         else if (_value > 0)
         {
             // Обычный прогресс
             int fillWidth = (int)((float)_value / _maximum * rect.Width);
             var fillRect = new Rectangle(rect.X, rect.Y, fillWidth, rect.Height);
-            
-            using (var path = Theme.RoundedRect(fillRect, 4))
-            {
-                // Обрезаем правый край если не заполнен полностью
-                if (fillWidth < rect.Width)
-                {
-                    var clipRect = new Rectangle(fillRect.X, fillRect.Y, fillWidth, fillRect.Height);
-                    var clipPath = new GraphicsPath();
-                    clipPath.AddRectangle(clipRect);
-                    g.SetClip(clipPath);
-                }
-
-                using (var brush = new SolidBrush(Theme.Accent))
-                {
-                    g.FillPath(brush, path);
-                }
-                g.ResetClip();
-            }
+            Theme.FillRoundedRect(g, fillRect, 4, Theme.Accent);
         }
     }
 

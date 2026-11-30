@@ -63,14 +63,14 @@ internal sealed class ProductImportDialog : ModernForm
             BackColor = Theme.Surface,
             ForeColor = Theme.TextPrimary,
             BorderStyle = BorderStyle.FixedSingle,
-            Font = new Font("Consolas", 9),
+            Font = Theme.MonoFont,
             AcceptsReturn = true
         };
 
         var btnLoadFile = new FlatButton
         {
             Text = "Загрузить из файла",
-            Icon = "\uE8E5",
+            Icon = "folder",
             Variant = ButtonVariant.Secondary,
             AutoSize = true,
             Margin = new Padding(0, 4, 8, 0)
@@ -80,7 +80,7 @@ internal sealed class ProductImportDialog : ModernForm
         var btnEncodeJson = new FlatButton
         {
             Text = "Закодировать JSON",
-            Icon = "\uE943",
+            Icon = "code",
             Variant = ButtonVariant.Secondary,
             AutoSize = true,
             Margin = new Padding(0, 4, 8, 0)
@@ -161,7 +161,7 @@ internal sealed class ProductImportDialog : ModernForm
         var btnImport = new FlatButton
         {
             Text = "Импортировать",
-            Icon = "\uE896",
+            Icon = "download",
             Variant = ButtonVariant.Primary,
             AutoSize = true,
             Margin = Padding.Empty

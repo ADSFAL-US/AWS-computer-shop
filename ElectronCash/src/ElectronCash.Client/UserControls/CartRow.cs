@@ -69,17 +69,8 @@ public class CartRow : Control
 
         Color bgColor = _hover ? Theme.SurfaceHover : Theme.Surface;
 
-        using (var path = Theme.RoundedRect(rect, 8))
-        {
-            using (var brush = new SolidBrush(bgColor))
-            {
-                g.FillPath(brush, path);
-            }
-            using (var pen = new Pen(Theme.Border, 1))
-            {
-                g.DrawPath(pen, path);
-            }
-        }
+        Theme.FillRoundedRect(g, rect, 8, bgColor);
+        Theme.DrawRoundedBorder(g, rect, 8, Theme.Border, 1f);
 
         if (_item == null) return;
 
@@ -112,9 +103,9 @@ public class CartRow : Control
             g.DrawString($"{_item.Total:N0} ₽", Theme.SectionTitleFont, brush, totalRect, sf);
         }
 
-        DrawQtyButton(g, MinusRect, "\uE738", _qtyMinusPressed);
-        DrawQtyButton(g, PlusRect, "\uE710", _qtyPlusPressed);
-        DrawQtyButton(g, RemoveRect, "\uE711", _removePressed, Theme.Danger);
+        DrawQtyButton(g, MinusRect, "minus", _qtyMinusPressed);
+        DrawQtyButton(g, PlusRect, "plus", _qtyPlusPressed);
+        DrawQtyButton(g, RemoveRect, "x", _removePressed, Theme.Danger);
 
         using (var brush = new SolidBrush(Theme.TextPrimary))
         {
@@ -133,26 +124,13 @@ public class CartRow : Control
         else
             bgColor = Theme.SurfaceElevated;
 
-        using (var path = Theme.RoundedRect(rect, 6))
-        {
-            using (var brush = new SolidBrush(bgColor))
-            {
-                g.FillPath(brush, path);
-            }
-            using (var pen = new Pen(Theme.Border, 1))
-            {
-                g.DrawPath(pen, path);
-            }
-        }
+        Theme.FillRoundedRect(g, rect, 6, bgColor);
+        Theme.DrawRoundedBorder(g, rect, 6, Theme.Border, 1f);
 
         Color iconColor = accentColor.HasValue && (pressed || _hover) ? Color.White : Theme.TextPrimary;
 
-        using (var iconFont = new Font(Theme.IconFontFamily, 14))
-        using (var brush = new SolidBrush(iconColor))
-        {
-            var sf = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center };
-            g.DrawString(icon, iconFont, brush, rect, sf);
-        }
+        var iconRect = new Rectangle(rect.X + 6, rect.Y + 6, rect.Width - 12, rect.Height - 12);
+        IconPainter.Draw(g, icon, iconRect, iconColor, 1.7f);
     }
 
     protected override void OnMouseEnter(EventArgs e)

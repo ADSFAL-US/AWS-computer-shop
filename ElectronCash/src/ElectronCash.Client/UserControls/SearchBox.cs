@@ -95,26 +95,12 @@ public class SearchBox : Control
         // Update TextBox background to match
         _textBox.BackColor = bgColor;
 
-        using (var path = Theme.RoundedRect(rect, 8))
-        {
-            using (var brush = new SolidBrush(bgColor))
-            {
-                g.FillPath(brush, path);
-            }
-            using (var pen = new Pen(borderColor, _focused ? 2 : 1))
-            {
-                g.DrawPath(pen, path);
-            }
-        }
+        Theme.FillRoundedRect(g, rect, 8, bgColor);
+        Theme.DrawRoundedBorder(g, rect, 8, borderColor, _focused ? 2f : 1f);
 
         // Иконка поиска слева
-        using (var iconFont = new Font(Theme.IconFontFamily, 16))
-        using (var brush = new SolidBrush(_focused ? Theme.Accent : Theme.TextMuted))
-        {
-            var iconRect = new Rectangle(10, 4, 32, 32);
-            var sf = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center };
-            g.DrawString("\uE721", iconFont, brush, iconRect, sf); // search icon
-        }
+        var iconRect = new Rectangle(10, 4, 32, 32);
+        IconPainter.Draw(g, "search", iconRect, _focused ? Theme.Accent : Theme.TextMuted, 1.7f);
 
         // Placeholder теперь рисует сам TextBox (cue banner)
     }

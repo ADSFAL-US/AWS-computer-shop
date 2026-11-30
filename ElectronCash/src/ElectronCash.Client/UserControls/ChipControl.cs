@@ -35,7 +35,7 @@ public class ChipControl : Control
         set { _text = value; UpdateSize(); Invalidate(); }
     }
 
-    /// <summary>Иконка (Segoe MDL2 Assets Unicode).</summary>
+    /// <summary>Иконка (имя Lucide, например "tag").</summary>
     public string Icon
     {
         get => _icon;
@@ -106,22 +106,11 @@ public class ChipControl : Control
         Color bgColor = _selected ? Theme.Accent : _backgroundColor;
         Color txtColor = _selected ? Theme.Background : _textColor;
 
-        using (var path = Theme.RoundedRect(rect, 14))
-        {
-            using (var brush = new SolidBrush(bgColor))
-            {
-                g.FillPath(brush, path);
-            }
+        Theme.FillRoundedRect(g, rect, 14, bgColor);
 
-            // Тонкая рамка для невыбранных
-            if (!_selected)
-            {
-                using (var pen = new Pen(Theme.Border, 1))
-                {
-                    g.DrawPath(pen, path);
-                }
-            }
-        }
+        // Тонкая рамка для невыбранных
+        if (!_selected)
+            Theme.DrawRoundedBorder(g, rect, 14, Theme.Border, 1f);
 
         int x = 12;
         int centerY = rect.Y + rect.Height / 2;
@@ -129,13 +118,8 @@ public class ChipControl : Control
         // Иконка
         if (!string.IsNullOrEmpty(_icon))
         {
-            using (var iconFont = new Font(Theme.IconFontFamily, 12))
-            using (var brush = new SolidBrush(txtColor))
-            {
-                var iconRect = new Rectangle(x, centerY - 10, 20, 20);
-                var sf = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center };
-                g.DrawString(_icon, iconFont, brush, iconRect, sf);
-            }
+            var iconRect = new Rectangle(x, centerY - 10, 20, 20);
+            IconPainter.Draw(g, _icon, iconRect, txtColor, 1.6f);
             x += 20 + 6;
         }
 
@@ -165,19 +149,11 @@ public class ChipControl : Control
 
             if (removeBg != Color.Transparent)
             {
-                using (var path = Theme.RoundedRect(removeRect, 10))
-                using (var brush = new SolidBrush(removeBg))
-                {
-                    g.FillPath(brush, path);
-                }
+                Theme.FillRoundedRect(g, removeRect, 10, removeBg);
             }
 
-            using (var iconFont = new Font(Theme.IconFontFamily, 10))
-            using (var brush = new SolidBrush(removeIconColor))
-            {
-                var sf = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center };
-                g.DrawString("\uE711", iconFont, brush, removeRect, sf); // close
-            }
+            var closeRect = new Rectangle(removeRect.X + 4, removeRect.Y + 4, removeRect.Width - 8, removeRect.Height - 8);
+            IconPainter.Draw(g, "x", closeRect, removeIconColor, 1.6f);
         }
     }
 

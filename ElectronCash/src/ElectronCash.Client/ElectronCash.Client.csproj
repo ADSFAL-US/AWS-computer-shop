@@ -11,6 +11,9 @@
     <UseWindowsForms>true</UseWindowsForms>
     <ImplicitUsings>enable</ImplicitUsings>
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <!-- Позволяет собирать Windows-проект на Linux/macOS -->
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
 
   <ItemGroup>
@@ -20,6 +23,13 @@
     <Compile Include="Models\**\*.cs" />
     <Compile Include="Services\**\*.cs" />
     <Compile Include="Theme\Theme.cs" />
+    <Compile Include="Theme\IconPainter.cs" />
+    <Compile Include="Theme\LucideIcons.cs" />
+    <Compile Include="Theme\SmoothRenderer.cs" />
+    <Compile Include="Theme\ThemeCaches.cs" />
+    <Compile Include="Theme\RoundedPainter.cs" />
+    <Compile Include="Theme\UiPrewarmer.cs" />
+    <Compile Include="Theme\FontSmoothing.cs" />
     <Compile Include="UserControls\**\*.cs" />
     <Compile Include="Utils\**\*.cs" />
   </ItemGroup>

@@ -259,17 +259,9 @@ public class ScrollHost : Control
         if (!NeedsBar) return;
 
         var track = TrackRect;
-        using (var path = Theme.RoundedRect(track, BarWidth / 2))
-        using (var brush = new SolidBrush(Theme.Surface))
-        {
-            g.FillPath(brush, path);
-        }
+        Theme.FillRoundedRect(g, track, BarWidth / 2, Theme.Surface);
 
         var thumb = ThumbRect;
-        using (var path = Theme.RoundedRect(thumb, BarWidth / 2))
-        using (var brush = new SolidBrush(_barHover || _dragging ? Theme.TextSecondary : Theme.Border))
-        {
-            g.FillPath(brush, path);
-        }
+        Theme.FillRoundedRect(g, thumb, BarWidth / 2, _barHover || _dragging ? Theme.TextSecondary : Theme.Border);
     }
 }

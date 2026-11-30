@@ -1,5 +1,6 @@
 using ElectronCash.Client.Forms;
 using ElectronCash.Client.Services;
+using ElectronCash.Client.Theming;
 
 namespace ElectronCash.Client;
 
@@ -11,6 +12,9 @@ static class Program
     [STAThread]
     static void Main()
     {
+        // Нормальное сглаживание текста (под Wine гамма часто = 0 → «рваные» буквы).
+        FontSmoothing.Enable();
+
         // To customize application configuration such as set high DPI settings or default font,
         // see https://aka.ms/applicationconfiguration.
         ApplicationConfiguration.Initialize();
@@ -39,7 +43,13 @@ static class Program
             e.SetObserved();
         };
 
+        // Прогрев сглаженных элементов (иконки, скругления) — строго в фоне,
+// чтобы не задерживать старт. Пока пользователь вводит логин и ждёт ответ
+// сервера, кэш успевает заполниться, и главная открывается мгновенно даже
+// на слабом железе кассы.
+        UiPrewarmer.WarmAll();
+
         // Запуск с LoginForm (Этап 3)
         Application.Run(new LoginForm());
-    }    
+    }
 }

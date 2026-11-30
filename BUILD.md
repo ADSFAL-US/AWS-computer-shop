@@ -10,6 +10,18 @@ LINUX / MAC
 Требует: dotnet CLI установленный и в PATH
 Результат: ./build/ElectronCash.Client.exe + ./build/release/ (полный бандл)
 
+ЗАПУСК НА LINUX (Wine)
+----------------------
+./run.sh
+
+Требует: wine в PATH (или flatpak-spawn --host, если VS Code в Flatpak).
+Запускает exe из ./build/release/ — именно оттуда, т.к. рядом лежат .dll.
+Копия ./build/ElectronCash.Client.exe сама по себе не запустится.
+
+Если VS Code работает в Flatpak-песочнице, wine на хосте вызывается так:
+  flatpak-spawn --host wine --version
+Скрипт run.sh определяет это автоматически.
+
 
 WINDOWS (PowerShell)
 -------------------
@@ -51,4 +63,5 @@ Linux:    ./build.sh
 
 Затем запусти exe:
   Windows: .\build\ElectronCash.Client.exe
+  Linux:   ./run.sh   (или wine ./build/release/ElectronCash.Client.exe)
   WSL:     .\build\release\ElectronCash.Client.exe

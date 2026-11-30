@@ -102,13 +102,9 @@ public class Toast : Form
         Theme.DrawShadow(g, rect, 4, 16);
 
         // Фон с закруглением
-        using (var path = Theme.RoundedRect(rect, 12))
-        {
-            using (var brush = new SolidBrush(Color.FromArgb((int)(255 * _opacity), Theme.SurfaceElevated)))
-            {
-                g.FillPath(brush, path);
-            }
+        Theme.FillRoundedRect(g, rect, 12, Color.FromArgb((int)(255 * _opacity), Theme.SurfaceElevated));
 
+        {
             // Цветная полоска слева
             var accentColor = _type switch
             {
@@ -120,34 +116,20 @@ public class Toast : Form
             };
 
             var barRect = new Rectangle(rect.X, rect.Y, 4, rect.Height);
-            using (var barPath = new GraphicsPath())
-            {
-                barPath.AddArc(barRect.X, barRect.Y, 8, 8, 180, 90);
-                barPath.AddArc(barRect.X, barRect.Y + barRect.Height - 8, 8, 8, 90, 90);
-                barPath.CloseFigure();
-                using (var brush = new SolidBrush(Color.FromArgb((int)(255 * _opacity), accentColor)))
-                {
-                    g.FillPath(brush, barPath);
-                }
-            }
+            Theme.FillRoundedRect(g, barRect, 2, Color.FromArgb((int)(255 * _opacity), accentColor));
 
             // Иконка
             string icon = _type switch
             {
-                ToastType.Success => "\uE73E", // галочка
-                ToastType.Error => "\uE711",   // крест
-                ToastType.Warning => "\uE7BA", // восклицание
-                ToastType.Info => "\uE946",    // i
-                _ => "\uE73E"
+                ToastType.Success => "check",   // галочка
+                ToastType.Error => "x",         // крест
+                ToastType.Warning => "triangle-alert", // восклицание
+                ToastType.Info => "info",       // i
+                _ => "check"
             };
 
-            using (var iconFont = new Font(Theme.IconFontFamily, 18))
-            using (var brush = new SolidBrush(Color.FromArgb((int)(255 * _opacity), accentColor)))
-            {
-                var iconRect = new Rectangle(rect.X + 16, rect.Y + 16, 40, 40);
-                var sf = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center };
-                g.DrawString(icon, iconFont, brush, iconRect, sf);
-            }
+            var iconRect = new Rectangle(rect.X + 20, rect.Y + 20, 32, 32);
+            IconPainter.Draw(g, icon, iconRect, Color.FromArgb((int)(255 * _opacity), accentColor), 2f);
 
             // Текст
             using (var brush = new SolidBrush(Color.FromArgb((int)(255 * _opacity), Theme.TextPrimary)))

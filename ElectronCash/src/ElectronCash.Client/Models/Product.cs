@@ -16,7 +16,7 @@ public class Product
     /// <summary>Два цвета для градиента плитки товара: Color1;Color2</summary>
     public string ImageGradient { get; set; } = string.Empty;
     
-    /// <summary>Иконка категории (Segoe MDL2 Assets Unicode)</summary>
+    /// <summary>Иконка категории (имя иконки Lucide)</summary>
     public string Icon { get; set; } = string.Empty;
 
     /// <summary>Дополнительное предложение (кросс-продажа) в кассе.</summary>

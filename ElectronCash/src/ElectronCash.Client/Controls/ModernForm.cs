@@ -91,10 +91,7 @@ public class ModernForm : Form
             int radius = isMaximized ? 0 : CornerRadius;
 
             // Фон формы
-            using (var bgBrush = new SolidBrush(Theme.Background))
-            {
-                g.FillPath(bgBrush, Theme.RoundedRect(clientRect, radius));
-            }
+            Theme.FillRoundedRect(g, clientRect, radius, Theme.Background);
 
             // Тень (не рисуем тень в максимизированном состоянии)
             if (!isMaximized)
@@ -115,20 +112,7 @@ public class ModernForm : Form
             bool isMaximized = WindowState == FormWindowState.Maximized;
             int radius = isMaximized ? 0 : CornerRadius;
         
-            using (var path = Theme.RoundedRect(titleRect, radius))
-            {
-                // Обрезаем нижние углы заголовка
-                var clipRect = new Rectangle(0, 0, Width, TitleBarHeight);
-                var clipPath = new GraphicsPath();
-                clipPath.AddRectangle(clipRect);
-                g.SetClip(clipPath);
-            
-                using (var brush = new SolidBrush(Theme.SurfaceElevated))
-                {
-                    g.FillPath(brush, path);
-                }
-                g.ResetClip();
-            }
+            Theme.FillRoundedRect(g, titleRect, radius, Theme.SurfaceElevated);
 
             // Текст заголовка
             var textRect = new Rectangle(16, 0, Width - 120, TitleBarHeight);
@@ -142,14 +126,14 @@ public class ModernForm : Form
 
         // Close button
         _closeButtonRect = new Rectangle(right - ButtonSize, top, ButtonSize, ButtonSize);
-        DrawWindowButton(g, _closeButtonRect, "\uE8BB", _closeHover, _closePressed, Theme.Danger);
+        DrawWindowButton(g, _closeButtonRect, "x", _closeHover, _closePressed, Theme.Danger);
 
         // Maximize button
         if (ShowMaximizeButton)
         {
             right -= ButtonSize + 4;
             _maximizeButtonRect = new Rectangle(right - ButtonSize, top, ButtonSize, ButtonSize);
-            DrawWindowButton(g, _maximizeButtonRect, WindowState == FormWindowState.Maximized ? "\uE923" : "\uE922", _maximizeHover, _maximizePressed);
+            DrawWindowButton(g, _maximizeButtonRect, WindowState == FormWindowState.Maximized ? "copy" : "square", _maximizeHover, _maximizePressed);
         }
         else
         {
@@ -161,7 +145,7 @@ public class ModernForm : Form
         {
             right -= ButtonSize + 4;
             _minimizeButtonRect = new Rectangle(right - ButtonSize, top, ButtonSize, ButtonSize);
-            DrawWindowButton(g, _minimizeButtonRect, "\uE921", _minimizeHover, _minimizePressed);
+            DrawWindowButton(g, _minimizeButtonRect, "minus", _minimizeHover, _minimizePressed);
         }
         else
         {
@@ -180,25 +164,15 @@ public class ModernForm : Form
             bgColor = Color.Transparent;
 
         if (bgColor != Color.Transparent)
-        {
-            using (var brush = new SolidBrush(bgColor))
-            using (var path = Theme.RoundedRect(rect, 6))
-            {
-                g.FillPath(brush, path);
-            }
-        }
+            Theme.FillRoundedRect(g, rect, 6, bgColor);
 
         // Иконка
         var iconColor = hoverColor.HasValue && (hover || pressed) ? Color.White : Theme.TextSecondary;
         if (hoverColor.HasValue && hoverColor.Value == Theme.Danger && (hover || pressed))
             iconColor = Color.White;
 
-        using (var font = new Font(Theme.IconFontFamily, 12))
-        using (var brush = new SolidBrush(iconColor))
-        {
-            var sf = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center };
-            g.DrawString(icon, font, brush, rect, sf);
-        }
+        var iconRect = new Rectangle(rect.X + 8, rect.Y + 8, rect.Width - 16, rect.Height - 16);
+        IconPainter.Draw(g, icon, iconRect, iconColor, 1.6f);
     }
 
     /// <summary>

@@ -69,14 +69,14 @@ public class LoginForm : ModernForm
         _content.RowStyles.Add(new RowStyle(SizeType.Absolute, 56f));   // разделитель
         _content.RowStyles.Add(new RowStyle(SizeType.Percent, 100f));   // быстрый вход
 
-        _loginField = new InputField("Логин", "\uE716")
+        _loginField = new InputField("Логин", "user")
         {
             Dock = DockStyle.Fill,
             Margin = new Padding(0, 4, 0, 4),
             TabIndex = 0
         };
 
-        _passwordField = new InputField("Пароль", "\uE72E", true)
+        _passwordField = new InputField("Пароль", "lock", true)
         {
             Dock = DockStyle.Fill,
             Margin = new Padding(0, 4, 0, 4),
@@ -146,7 +146,7 @@ public class LoginForm : ModernForm
         _btnAdmin = new FlatButton
         {
             Text = "Войти как админ",
-            Icon = "\uE72C",
+            Icon = "shield-check",
             Variant = ButtonVariant.Ghost,
             Dock = DockStyle.Top,
             Height = 44,
@@ -291,11 +291,7 @@ internal sealed class LoginHeaderPanel : Panel
         int centerX = Width / 2;
 
         var logoRect = new Rectangle(centerX - 40, 24, 80, 80);
-        using (var path = Theme.RoundedRect(logoRect, 40))
-        using (var brush = Theme.CreateVerticalGradient(logoRect, Theme.Accent, Theme.Info))
-        {
-            g.FillPath(brush, path);
-        }
+        Theme.FillRoundedRect(g, logoRect, 40, Theme.Accent, Theme.Info, vertical: true);
 
         using (var font = new Font(Theme.FontFamily, 28, FontStyle.Bold))
         using (var brush = new SolidBrush(Theme.Background))
