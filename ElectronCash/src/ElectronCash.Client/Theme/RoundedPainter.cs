@@ -39,21 +39,48 @@ internal static class RoundedPainter
         radius = Math.Max(0, Math.Min(radius, Math.Min(rect.Width, rect.Height) / 2));
         if (radius == 0)
         {
-            using var b = new SolidBrush(color);
-            g.FillRectangle(b, rect);
+            FillCrisp(g, rect, color);
             return;
         }
 
         // Тело: средняя полоса на всю ширину + верхняя/нижняя между углами.
-        using (var brush = new SolidBrush(color))
+        // Прямые рёбра рисуем БЕЗ сглаживания: при AntiAlias GDI+ смещает край
+        // на полпикселя, и соседние заливки дают тёмный шов (эффект 9-patch).
+        var state = g.Save();
+        try
         {
+            g.SmoothingMode = SmoothingMode.None;
+            g.PixelOffsetMode = PixelOffsetMode.None;
+            using var brush = new SolidBrush(color);
             g.FillRectangle(brush, rect.X, rect.Y + radius, rect.Width, rect.Height - 2 * radius);
             g.FillRectangle(brush, rect.X + radius, rect.Y, rect.Width - 2 * radius, radius);
             g.FillRectangle(brush, rect.X + radius, rect.Y + rect.Height - radius, rect.Width - 2 * radius, radius);
         }
+        finally
+        {
+            g.Restore(state);
+        }
 
         var c = GetCorners(radius, color, 0f, Kind.Fill);
         BlitCorners(g, rect, c);
+    }
+
+    /// <summary>Заливка прямоугольника без сглаживания — края остаются чёткими.</summary>
+    public static void FillCrisp(Graphics g, Rectangle rect, Color color)
+    {
+        if (rect.Width <= 0 || rect.Height <= 0) return;
+        var state = g.Save();
+        try
+        {
+            g.SmoothingMode = SmoothingMode.None;
+            g.PixelOffsetMode = PixelOffsetMode.None;
+            using var brush = new SolidBrush(color);
+            g.FillRectangle(brush, rect);
+        }
+        finally
+        {
+            g.Restore(state);
+        }
     }
 
     /// <summary>Обводит скруглённый прямоугольник (прямые рёбра + сглаженные дуги).</summary>
@@ -63,23 +90,48 @@ internal static class RoundedPainter
         radius = Math.Max(0, Math.Min(radius, Math.Min(rect.Width, rect.Height) / 2));
         if (radius == 0)
         {
-            using var pen0 = new Pen(color, thickness);
-            g.DrawRectangle(pen0, rect.X, rect.Y, rect.Width - 1, rect.Height - 1);
+            BorderCrisp(g, rect, color, thickness);
             return;
         }
 
-        // Прямые рёбра — обычный GDI, они чёткие и без сглаживания.
-        using (var pen = new Pen(color, thickness))
+        // Прямые рёбра — обычный GDI без сглаживания: чёткие и без швов.
+        var state = g.Save();
+        try
         {
+            g.SmoothingMode = SmoothingMode.None;
+            g.PixelOffsetMode = PixelOffsetMode.None;
+            using var pen = new Pen(color, thickness);
             float half = thickness / 2f;
             g.DrawLine(pen, rect.X + radius, rect.Y + half, rect.X + rect.Width - radius, rect.Y + half);
             g.DrawLine(pen, rect.X + radius, rect.Y + rect.Height - half, rect.X + rect.Width - radius, rect.Y + rect.Height - half);
             g.DrawLine(pen, rect.X + half, rect.Y + radius, rect.X + half, rect.Y + rect.Height - radius);
             g.DrawLine(pen, rect.X + rect.Width - half, rect.Y + radius, rect.X + rect.Width - half, rect.Y + rect.Height - radius);
         }
+        finally
+        {
+            g.Restore(state);
+        }
 
         var c = GetCorners(radius, color, thickness, Kind.Border);
         BlitCorners(g, rect, c);
+    }
+
+    /// <summary>Обводка прямоугольника без сглаживания — чёткие рёбра.</summary>
+    public static void BorderCrisp(Graphics g, Rectangle rect, Color color, float thickness)
+    {
+        if (rect.Width <= 0 || rect.Height <= 0) return;
+        var state = g.Save();
+        try
+        {
+            g.SmoothingMode = SmoothingMode.None;
+            g.PixelOffsetMode = PixelOffsetMode.None;
+            using var pen = new Pen(color, thickness);
+            g.DrawRectangle(pen, rect.X, rect.Y, rect.Width - 1, rect.Height - 1);
+        }
+        finally
+        {
+            g.Restore(state);
+        }
     }
 
     /// <summary>

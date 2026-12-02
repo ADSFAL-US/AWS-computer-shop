@@ -363,8 +363,7 @@ public static class Theme
         radius = Math.Max(0, Math.Min(radius, Math.Min(rect.Width, rect.Height) / 2));
         if (radius == 0)
         {
-            using var b = new SolidBrush(color);
-            g.FillRectangle(b, rect);
+            RoundedPainter.FillCrisp(g, rect, color);
             return;
         }
 
@@ -403,8 +402,7 @@ public static class Theme
         radius = Math.Max(0, Math.Min(radius, Math.Min(rect.Width, rect.Height) / 2));
         if (radius == 0)
         {
-            using var pen = new Pen(color, thickness);
-            g.DrawRectangle(pen, rect.X, rect.Y, rect.Width - 1, rect.Height - 1);
+            RoundedPainter.BorderCrisp(g, rect, color, thickness);
             return;
         }
 
@@ -425,8 +423,7 @@ public static class Theme
 
         // Быстро: фон + картинка обычной заливкой (прямые края), затем
         // дорогой суперсэмплинг НЕ нужен — только маскируем 4 угла цветом фона.
-        using (var bgBrush = new SolidBrush(background))
-            g.FillRectangle(bgBrush, rect);
+        RoundedPainter.FillCrisp(g, rect, background);
 
         if (image != null)
         {
