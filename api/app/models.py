@@ -71,6 +71,9 @@ class Order(Base):
     )
     cashier_id: Mapped[int] = mapped_column(ForeignKey("users.id"))
     discount: Mapped[Decimal] = mapped_column(Numeric(12, 2), default=0)
+    subtotal: Mapped[Decimal] = mapped_column(Numeric(12, 2), default=0)
+    vat: Mapped[Decimal] = mapped_column(Numeric(12, 2), default=0)
+    tax: Mapped[Decimal] = mapped_column(Numeric(12, 2), default=0)
     total: Mapped[Decimal] = mapped_column(Numeric(12, 2), default=0)
     status: Mapped[str] = mapped_column(String(16), default="Paid")
 
@@ -111,7 +114,7 @@ class CrossSellOffer(Base):
     # Предложение всегда привязано к реальному товару, чтобы его можно было
     # положить в заказ и списать со склада.
     product_id: Mapped[int | None] = mapped_column(
-        ForeignKey("products.id", ondelete="CASCADE"), nullable=True
+        ForeignKey("products.id", ondelete="SET NULL"), nullable=True
     )
 
 

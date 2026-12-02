@@ -188,6 +188,8 @@ class OrderOut(ORMModel):
     cashier_id: int
     items: list[OrderItemOut]
     discount: Decimal
+    subtotal: Decimal
+    tax: Decimal
     total: Decimal
     status: str
 

@@ -72,10 +72,14 @@ def create_order(
         subtotal += product.price * item.quantity
 
     discount = min(payload.discount, subtotal)
+    tax = (subtotal - discount) * Decimal("0.20")
     order = Order(
         cashier_id=user.id,
         discount=discount,
-        total=subtotal - discount,
+        subtotal=subtotal,
+        vat=tax.quantize(Decimal("0.01")),
+        tax=tax.quantize(Decimal("0.01")),
+        total=(subtotal - discount + tax).quantize(Decimal("0.01")),
         status=payload.status,
         items=items,
     )

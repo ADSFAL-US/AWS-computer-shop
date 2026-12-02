@@ -33,6 +33,15 @@ STATEMENTS = [
         "FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE SET NULL"
     ),
     "DROP TABLE IF EXISTS app_meta",
+    "ALTER TABLE orders ADD COLUMN IF NOT EXISTS subtotal NUMERIC(12, 2)",
+    "ALTER TABLE orders ADD COLUMN IF NOT EXISTS tax NUMERIC(12, 2)",
+    "ALTER TABLE orders ADD COLUMN IF NOT EXISTS vat NUMERIC(12, 2)",
+    "UPDATE orders SET subtotal = COALESCE(subtotal, total + COALESCE(discount, 0)) WHERE subtotal IS NULL",
+    "UPDATE orders SET tax = COALESCE(tax, 0) WHERE tax IS NULL",
+    "UPDATE orders SET vat = COALESCE(vat, tax, 0) WHERE vat IS NULL",
+    "ALTER TABLE orders ALTER COLUMN subtotal SET NOT NULL",
+    "ALTER TABLE orders ALTER COLUMN tax SET NOT NULL",
+    "ALTER TABLE orders ALTER COLUMN vat SET NOT NULL",
 ]
 
 
